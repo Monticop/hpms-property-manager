@@ -1,0 +1,155 @@
+@page
+@{
+    ViewData["Title"] = "Payment Recording Guide";
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4"><i class="fas fa-book me-2"></i>How to Record Payments</h1>
+
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Payment Recording Process</h5>
+                </div>
+                <div class="card-body">
+                    <p>Payments are recorded whenever rent or other charges are received from tenants. Here's the step-by-step process:</p>
+
+                    <h6 class="mt-4"><i class="fas fa-plus-circle me-2 text-success"></i>Step 1: Navigate to Record Payment</h6>
+                    <p class="ms-4">
+                        From the <strong>Property Officer Dashboard</strong>, click the <strong>"Record Payment"</strong> button, or go to 
+                        <code>/Property Officer/RecordPayments</code>
+                    </p>
+
+                    <h6 class="mt-3"><i class="fas fa-building me-2 text-info"></i>Step 2: Select Property</h6>
+                    <p class="ms-4">
+                        Choose the property where the payment was received. Only properties assigned to you will appear.
+                    </p>
+
+                    <h6 class="mt-3"><i class="fas fa-door-open me-2 text-warning"></i>Step 3: Select Unit (Optional)</h6>
+                    <p class="ms-4">
+                        If the payment is for a specific unit, select it. This automatically links the tenant to the payment.
+                    </p>
+
+                    <h6 class="mt-3"><i class="fas fa-money-bill me-2 text-success"></i>Step 4: Enter Amount & Payment Details</h6>
+                    <ul class="ms-4">
+                        <li><strong>Amount</strong>: The payment amount received</li>
+                        <li><strong>Payment Type</strong>: Rent, Service Charge, Deposit, or Other</li>
+                        <li><strong>Channel</strong>: How was it paid (Bank Transfer, Mobile Money, Cash, Cheque)</li>
+                        <li><strong>Reference Number</strong>: Transaction ID, check number, or receipt number</li>
+                        <li><strong>Proof/Notes</strong>: Optional - URL to receipt or additional details</li>
+                    </ul>
+
+                    <h6 class="mt-3"><i class="fas fa-save me-2 text-primary"></i>Step 5: Save</h6>
+                    <p class="ms-4">
+                        Click <strong>"Save Payment"</strong>. The payment is automatically marked as verified and appears in:
+                    </p>
+                    <ul class="ms-4">
+                        <li>Dashboard rent collection statistics</li>
+                        <li>Property Officer payments list</li>
+                        <li>Property and tenant reports</li>
+                        <li>Commission calculations</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Payment Fields Explained</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th style="width:30%">Field</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Property</strong></td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>The property receiving the payment</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Unit</strong></td>
+                                <td><span class="badge bg-success">Optional</span></td>
+                                <td>Specific unit if known; helps track tenant payments</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amount</strong></td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>Amount received (e.g., 50000)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Payment Type</strong></td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>Rent | ServiceCharge | Deposit | Other</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Channel</strong></td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>BankTransfer | MobileMoney | Cash | Cheque</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Reference</strong></td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>Transaction reference (for tracking)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Proof URL</strong></td>
+                                <td><span class="badge bg-success">Optional</span></td>
+                                <td>Link to receipt or proof of payment</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Payment Status & Verification</h5>
+                </div>
+                <div class="card-body">
+                    <p>When you record a payment as a Property Officer:</p>
+                    <ul>
+                        <li>✅ Payment is automatically <strong>marked as Verified</strong></li>
+                        <li>✅ It counts toward your <strong>rent collections statistics</strong></li>
+                        <li>✅ It affects your <strong>commission calculations</strong></li>
+                        <li>✅ It updates <strong>occupancy and overdue tracking</strong></li>
+                        <li>✅ It appears in <strong>all financial reports</strong></li>
+                    </ul>
+                    <p class="mt-3 mb-0">
+                        <em>Note: Managers and Supervisors may need to approve payments for higher amounts. Your recorded payments are automatically verified.</em>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Quick Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Always record the Reference Number</strong> - helps with future reconciliation</li>
+                        <li><strong>Use consistent Payment Channels</strong> - makes reporting easier</li>
+                        <li><strong>Add URLs for digital proofs</strong> - enables audit trails</li>
+                        <li><strong>Record payments promptly</strong> - keeps data current and accurate</li>
+                        <li><strong>Check your dashboard</strong> - verify the payment appears in statistics</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center">
+                <a href="/Property Officer" class="btn btn-primary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+                <a href="/Property Officer/RecordPayments" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus me-2"></i>Record a Payment
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

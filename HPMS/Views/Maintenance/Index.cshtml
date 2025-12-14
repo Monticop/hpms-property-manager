@@ -1,0 +1,311 @@
+@model HPMS.Models.MaintenanceViewModel
+@{
+    ViewData["Title"] = "Maintenance Requests";
+    Layout = "~/Pages/Shared/_DashboardLayout.cshtml";
+    var filter = ViewBag.CurrentFilter as HPMS.Models.MaintenanceFilter;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Maintenance & Work Orders</h2>
+            <p class="text-muted">Track and manage maintenance requests</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Total Requests</p>
+                            <h3 class="mb-0">@Model.TotalRequests</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="fas fa-tools fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Pending</p>
+                            <h3 class="mb-0">@Model.PendingRequests</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">In Progress</p>
+                            <h3 class="mb-0">@Model.InProgressRequests</h3>
+                        </div>
+                        <div class="text-info">
+                            <i class="fas fa-cog fa-2x fa-spin"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Completed</p>
+                            <h3 class="mb-0">@Model.CompletedRequests</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <button class="btn btn-link text-decoration-none p-0 w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                <i class="fas fa-filter me-2"></i>Filters
+                <i class="fas fa-chevron-down float-end"></i>
+            </button>
+        </div>
+        <div id="filterCollapse" class="collapse show">
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label small">Year</label>
+                            <select name="Year" class="form-select">
+                                <option value="">All Years</option>
+                                @foreach (var year in ViewBag.Years as List<int>)
+                                {
+                                    <option value="@year" selected="@(filter?.Year == year)">@year</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Month</label>
+                            <select name="Month" class="form-select">
+                                <option value="">All Months</option>
+                                @foreach (var month in ViewBag.Months as IEnumerable<dynamic>)
+                                {
+                                    <option value="@month.Value" selected="@(filter?.Month == month.Value)">@month.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">District</label>
+                            <select name="District" class="form-select">
+                                <option value="">All Districts</option>
+                                @foreach (var district in ViewBag.Districts as List<string>)
+                                {
+                                    <option value="@district" selected="@(filter?.District == district)">@district</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Region</label>
+                            <select name="Region" class="form-select">
+                                <option value="">All Regions</option>
+                                @foreach (var region in ViewBag.Regions as List<string>)
+                                {
+                                    <option value="@region" selected="@(filter?.Region == region)">@region</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Property</label>
+                            <select name="PropertyId" class="form-select">
+                                <option value="">All Properties</option>
+                                @foreach (var property in ViewBag.Properties as List<HPMS.Property>)
+                                {
+                                    <option value="@property.Id" selected="@(filter?.PropertyId == property.Id)">@property.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Status</label>
+                            <select name="Status" class="form-select">
+                                <option value="">All Statuses</option>
+                                @foreach (var status in ViewBag.Statuses as List<string>)
+                                {
+                                    <option value="@status" selected="@(filter?.Status == status)">@status</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Priority/Type</label>
+                            <select name="Priority" class="form-select">
+                                <option value="">All Types</option>
+                                @foreach (var priority in ViewBag.Priorities as List<string>)
+                                {
+                                    <option value="@priority" selected="@(filter?.Priority == priority)">@priority</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Assigned To</label>
+                            <select name="AssignedToId" class="form-select">
+                                <option value="">All Technicians</option>
+                                @foreach (var tech in ViewBag.Technicians as List<HPMS.Areas.Identity.Data.ApplicationUser>)
+                                {
+                                    <option value="@tech.Id" selected="@(filter?.AssignedToId?.ToString() == tech.Id)">@tech.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-8 d-flex align-items-end gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Clear
+                            </a>
+                            <a href="@Url.Action("ExportToExcel", filter)" class="btn btn-success ms-auto">
+                                <i class="fas fa-file-excel me-2"></i>Export to Excel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Requests Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Maintenance Requests (@Model.TotalRequests) - Total Cost: @Model.TotalCost.ToString("C")</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Property</th>
+                            <th>Tenant</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Completed</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Requests)
+                        {
+                            <tr>
+                                <td>@request.RequestDate.ToString("dd MMM yyyy")</td>
+                                <td>@request.PropertyName</td>
+                                <td>@request.TenantName</td>
+                                <td>
+                                    <span title="@request.Description">
+                                        @(request.Description.Length > 50 ? request.Description.Substring(0, 50) + "..." : request.Description)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@request.Priority</span>
+                                </td>
+                                <td>
+                                    @if (request.Status == "Completed")
+                                    {
+                                        <span class="badge bg-success">@request.Status</span>
+                                    }
+                                    else if (request.Status == "InProgress" || request.Status == "Approved")
+                                    {
+                                        <span class="badge bg-info">@request.Status</span>
+                                    }
+                                    else if (request.Status == "Pending" || request.Status == "WaitingApproval")
+                                    {
+                                        <span class="badge bg-warning">@request.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@request.Status</span>
+                                    }
+                                </td>
+                                <td>@request.AssignedToName</td>
+                                <td>@(request.CompletedDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                <td><strong>@(request.Cost?.ToString("C") ?? "-")</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!Model.Requests.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No maintenance requests found matching the selected filters.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Technician Workload -->
+    @if (Model.TechnicianWorkloads.Any())
+    {
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Technician Workload</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var workload in Model.TechnicianWorkloads)
+                    {
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <h6 class="mb-3">@workload.TechnicianName</h6>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Total Assigned:</span>
+                                    <strong>@workload.AssignedCount</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Completed:</span>
+                                    <strong class="text-success">@workload.CompletedCount</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted small">Pending:</span>
+                                    <strong class="text-warning">@workload.PendingCount</strong>
+                                </div>
+                                <div class="progress mt-3" style="height: 8px;">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         style="width: @(workload.AssignedCount > 0 ? (workload.CompletedCount * 100.0 / workload.AssignedCount).ToString("F0") : "0")%">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Optional: Auto-submit form on filter change
+        document.querySelectorAll('select[name]').forEach(select => {
+            select.addEventListener('change', function() {
+                // Uncomment to enable auto-submit
+                // this.form.submit();
+            });
+        });
+    </script>
+}

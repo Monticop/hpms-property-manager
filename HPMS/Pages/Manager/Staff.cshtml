@@ -1,0 +1,62 @@
+@page
+@model HPMS.Pages.Manager.StaffModel
+@{
+    ViewData["Title"] = "Manage Staff";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-users me-2"></i>Staff Members</h2>
+        <span class="badge bg-primary fs-5">@Model.StaffMembers.Count members</span>
+    </div>
+
+    @if (!Model.StaffMembers.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>No staff members found.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var staff in Model.StaffMembers)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">@staff.Name</h5>
+                                    <small class="text-muted">@staff.Role</small>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <i class="fas fa-envelope text-muted me-2"></i>
+                                <small>@staff.Email</small>
+                            </div>
+                            @if (!string.IsNullOrEmpty(staff.Phone))
+                            {
+                                <div class="mb-2">
+                                    <i class="fas fa-phone text-muted me-2"></i>
+                                    <small>@staff.Phone</small>
+                                </div>
+                            }
+                            <div class="mb-3">
+                                <span class="badge @(staff.IsActive ? "bg-success" : "bg-danger")">
+                                    @(staff.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </div>
+                            <div class="d-grid">
+                                <a href="#" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

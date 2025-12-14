@@ -1,0 +1,20 @@
+@page
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Welcome to HPMS</h1>
+        <div class="welcome-message text-muted">
+            Welcome, @User.Identity.Name!
+        </div>
+    </div>
+    
+    <div class="alert alert-info">
+        <h5>No specific role assigned</h5>
+        <p>Please contact administrator to assign you a role.</p>
+    </div>
+</div>

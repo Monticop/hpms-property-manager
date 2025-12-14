@@ -1,0 +1,115 @@
+@page
+@model HPMS.Pages.Property_Officer.ComplaintsModel
+@{
+    ViewData["Title"] = "Tenant Complaints";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-comments me-2"></i>Tenant Complaints</h2>
+        <span class="badge bg-danger fs-6">@Model.Complaints.Count pending</span>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Complaints.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="fas fa-building me-2"></i>Property</th>
+                        <th><i class="fas fa-user me-2"></i>Tenant</th>
+                        <th><i class="fas fa-message me-2"></i>Complaint</th>
+                        <th><i class="fas fa-flag me-2"></i>Priority</th>
+                        <th><i class="fas fa-calendar me-2"></i>Date</th>
+                        <th><i class="fas fa-cogs me-2"></i>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var complaint in Model.Complaints)
+                    {
+                        <tr>
+                            <td><strong>@complaint.PropertyName</strong></td>
+                            <td>@complaint.TenantName</td>
+                            <td>
+                                <div class="complaint-description" title="@complaint.Description">
+                                    @(complaint.Description.Length > 50 ? complaint.Description.Substring(0, 50) + "..." : complaint.Description)
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge @(complaint.Priority == "Urgent" ? "bg-danger" : complaint.Priority == "High" ? "bg-warning" : "bg-info")">
+                                    @complaint.Priority
+                                </span>
+                            </td>
+                            <td>@complaint.CreatedDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="badge @(complaint.Status == WorkOrderStatus.Pending ? "bg-warning" : "bg-secondary")">
+                                    @complaint.Status
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#resolveModal@complaint.Id">
+                                    <i class="fas fa-check me-1"></i>Resolve
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Resolve Modal -->
+                        <div class="modal fade" id="resolveModal@complaint.Id" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="post" asp-page-handler="Resolve">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Resolve Complaint</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">Complaint</label>
+                                                <textarea class="form-control" readonly rows="3">@complaint.Description</textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Your Response/Notes</label>
+                                                <textarea name="ResolutionNotes" class="form-control" rows="4" placeholder="Describe the resolution taken..." required></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <input type="hidden" name="complaintId" value="@complaint.Id" />
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="fas fa-check me-1"></i>Mark as Resolved
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-check-circle me-2"></i>No pending complaints at this time.
+        </div>
+    }
+</div>
+
+<style>
+    .complaint-description {
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>

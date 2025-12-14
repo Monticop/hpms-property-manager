@@ -1,0 +1,206 @@
+@page
+@model HPMS.Pages.Owner.PropertiesModel
+@{
+    ViewData["Title"] = "My Properties";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-building me-2"></i>My Properties</h2>
+        <span class="badge bg-primary">@Model.Properties.Count properties</span>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search properties...">
+                </div>
+                <div class="col-md-3">
+                    <select id="typeFilter" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="House">House</option>
+                        <option value="Condominium">Condominium</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Land">Land</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="occupancyFilter" class="form-select">
+                        <option value="">All Properties</option>
+                        <option value="high">High Occupancy (80%+)</option>
+                        <option value="medium">Medium Occupancy (50-79%)</option>
+                        <option value="low">Low Occupancy (<50%)</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    @if (Model.Properties.Any())
+    {
+        var totalUnits = Model.Properties.Sum(p => p.Units?.Count ?? 0);
+        var totalOccupied = Model.Properties.Sum(p => p.Units?.Count(u => u.Status == UnitStatus.Occupied) ?? 0);
+        var totalVacant = Model.Properties.Sum(p => p.Units?.Count(u => u.Status == UnitStatus.Vacant) ?? 0);
+        var avgOccupancy = totalUnits > 0 ? (totalOccupied * 100.0 / totalUnits) : 0;
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4>@totalUnits</h4>
+                        <p class="mb-0 text-muted">Total Units</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-success">@totalOccupied</h4>
+                        <p class="mb-0 text-muted">Occupied Units</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-warning">@totalVacant</h4>
+                        <p class="mb-0 text-muted">Vacant Units</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="@(avgOccupancy >= 80 ? "text-success" : "text-warning")">@avgOccupancy.ToString("F0")%</h4>
+                        <p class="mb-0 text-muted">Avg Occupancy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Properties.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-building fa-3x text-muted mb-3"></i>
+            <h5>No properties found</h5>
+            <p class="text-muted">Once properties are assigned to you, they will appear here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row" id="propertiesContainer">
+            @foreach (var p in Model.Properties)
+            {
+                var totalUnits = p.Units?.Count ?? 0;
+                var occupied = p.Units?.Count(u => u.Status == UnitStatus.Occupied) ?? 0;
+                var vacant = p.Units?.Count(u => u.Status == UnitStatus.Vacant) ?? 0;
+                var occupancy = totalUnits > 0 ? (occupied * 100.0 / totalUnits) : 0;
+                
+                <div class="col-md-4 mb-4 property-card" data-property-name="@p.Name.ToLower()" data-property-type="@p.PropertyType" data-occupancy="@occupancy.ToString("F0")">
+                    <div class="card h-100 shadow-sm property-item">
+                        <div class="card-header bg-@(occupancy >= 80 ? "success" : occupancy >= 50 ? "warning" : "danger") text-white">
+                            <h5 class="mb-0">@p.Name</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <small class="text-muted d-block">@p.District, @p.Region</small>
+                                    <span class="badge bg-secondary mt-1">@p.PropertyType</span>
+                                </div>
+                                <span class="badge bg-info">@p.FeeRate%</span>
+                            </div>
+                            
+                            <div class="row text-center mb-3">
+                                <div class="col-4">
+                                    <p class="mb-1"><strong>@totalUnits</strong></p>
+                                    <small class="text-muted">Units</small>
+                                </div>
+                                <div class="col-4">
+                                    <p class="mb-1"><strong class="text-success">@occupied</strong></p>
+                                    <small class="text-muted">Occupied</small>
+                                </div>
+                                <div class="col-4">
+                                    <p class="mb-1"><strong class="text-warning">@vacant</strong></p>
+                                    <small class="text-muted">Vacant</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>Occupancy Rate</small>
+                                    <small class="fw-bold">@occupancy.ToString("F0")%</small>
+                                </div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar @(occupancy >= 80 ? "bg-success" : occupancy >= 50 ? "bg-warning" : "bg-danger")" 
+                                         role="progressbar" 
+                                         style="width:@occupancy%">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    function filterProperties() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const typeFilter = document.getElementById('typeFilter').value;
+        const occupancyFilter = document.getElementById('occupancyFilter').value;
+
+        document.querySelectorAll('.property-card').forEach(card => {
+            let show = true;
+
+            // Search filter
+            const propertyName = card.getAttribute('data-property-name');
+            if (searchTerm && !propertyName.includes(searchTerm)) {
+                show = false;
+            }
+
+            // Type filter
+            const propertyType = card.getAttribute('data-property-type');
+            if (typeFilter && propertyType !== typeFilter) {
+                show = false;
+            }
+
+            // Occupancy filter
+            if (occupancyFilter) {
+                const occupancy = parseFloat(card.getAttribute('data-occupancy'));
+                if (occupancyFilter === 'high' && occupancy < 80) show = false;
+                if (occupancyFilter === 'medium' && (occupancy < 50 || occupancy >= 80)) show = false;
+                if (occupancyFilter === 'low' && occupancy >= 50) show = false;
+            }
+
+            card.style.display = show ? 'block' : 'none';
+        });
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('typeFilter').value = '';
+        document.getElementById('occupancyFilter').value = '';
+        filterProperties();
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', filterProperties);
+    document.getElementById('typeFilter').addEventListener('change', filterProperties);
+    document.getElementById('occupancyFilter').addEventListener('change', filterProperties);
+</script>

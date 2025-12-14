@@ -1,0 +1,108 @@
+@page
+@model HPMS.Pages.Manager.ProfitLossModel
+@{
+    ViewData["Title"] = "Profit & Loss Statement";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-chart-pie me-2"></i>Profit & Loss Statement</h2>
+        <small class="text-muted">@DateTime.Now.ToString("MMMM yyyy")</small>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Income</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                        <span>Management Fees</span>
+                        <strong>@Model.TotalRevenue.ToString("C0")</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total Income</strong>
+                        <strong class="text-success fs-4">@Model.TotalRevenue.ToString("C0")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Expenses</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Company Expenses</span>
+                        <span>@Model.TotalExpenses.ToString("C0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                        <span>Staff Commissions</span>
+                        <span>@Model.TotalCommissions.ToString("C0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total Expenses</strong>
+                        <strong class="text-danger fs-4">@((Model.TotalExpenses + Model.TotalCommissions).ToString("C0"))</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header @(Model.NetProfit >= 0 ? "bg-success" : "bg-danger") text-white">
+            <h4 class="mb-0">Net Profit/Loss</h4>
+        </div>
+        <div class="card-body text-center">
+            <h1 class="display-3 @(Model.NetProfit >= 0 ? "text-success" : "text-danger")">
+                @Model.NetProfit.ToString("C0")
+            </h1>
+            <p class="text-muted">
+                @if (Model.NetProfit >= 0)
+                {
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span>Profitable Month</span>
+                }
+                else
+                {
+                    <i class="fas fa-arrow-down me-1"></i>
+                    <span>Loss This Month</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Financial Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <tbody>
+                        <tr>
+                            <td><strong>Total Revenue</strong></td>
+                            <td class="text-end text-success"><strong>@Model.TotalRevenue.ToString("C0")</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Less: Company Expenses</td>
+                            <td class="text-end text-danger">(@Model.TotalExpenses.ToString("C0"))</td>
+                        </tr>
+                        <tr>
+                            <td>Less: Staff Commissions</td>
+                            <td class="text-end text-danger">(@Model.TotalCommissions.ToString("C0"))</td>
+                        </tr>
+                        <tr class="table-active">
+                            <td><strong>Net Profit/Loss</strong></td>
+                            <td class="text-end"><strong class="@(Model.NetProfit >= 0 ? "text-success" : "text-danger") fs-5">@Model.NetProfit.ToString("C0")</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

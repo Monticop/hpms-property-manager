@@ -1,0 +1,308 @@
+@page
+@model HPMS.Pages.Owner.ExpensesModel
+@{
+    ViewData["Title"] = "Owner Expenses";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    
+    // Pre-calculate values outside any blocks
+    decimal totalExpenses = Model.Expenses.Sum(e => e.Amount);
+    decimal approvedExpenses = Model.Expenses.Where(e => e.Status == ExpenseStatus.Approved).Sum(e => e.Amount);
+    decimal pendingExpenses = Model.Expenses.Where(e => e.Status == ExpenseStatus.Pending).Sum(e => e.Amount);
+    decimal rejectedExpenses = Model.Expenses.Where(e => e.Status == ExpenseStatus.Rejected).Sum(e => e.Amount);
+    
+    var categoryGroups = Model.Expenses.GroupBy(e => e.Category)
+        .Select(g => new { Category = g.Key, Amount = g.Sum(e => e.Amount), Count = g.Count() })
+        .OrderByDescending(g => g.Amount)
+        .ToList();
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-receipt me-2"></i>Expenses</h2>
+        <span class="badge bg-primary">@Model.Expenses.Count expenses</span>
+    </div>
+
+    @if (!Model.Expenses.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+            <h5>No expenses found</h5>
+            <p class="text-muted">You will see expenses for your properties here.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Budget Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-primary">@totalExpenses.ToString("C0")</h4>
+                        <p class="mb-0 text-muted">Total Expenses</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-success">@approvedExpenses.ToString("C0")</h4>
+                        <p class="mb-0 text-muted">Approved</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-warning">@pendingExpenses.ToString("C0")</h4>
+                        <p class="mb-0 text-muted">Pending Approval</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-danger">@rejectedExpenses.ToString("C0")</h4>
+                        <p class="mb-0 text-muted">Rejected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Breakdown Chart -->
+        @if (categoryGroups.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Expense Category Breakdown</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="categoryChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Expense Status Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="statusChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Category Summary Table -->
+        @if (categoryGroups.Any())
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Expenses by Category</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Count</th>
+                                    <th>Amount</th>
+                                    <th>% of Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cat in categoryGroups)
+                                {
+                                    var percentage = totalExpenses > 0 ? (cat.Amount / totalExpenses * 100) : 0;
+                                    <tr>
+                                        <td><strong>@cat.Category</strong></td>
+                                        <td>@cat.Count</td>
+                                        <td>@cat.Amount.ToString("C0")</td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar" role="progressbar" style="width:@percentage%">
+                                                    @percentage.ToString("F0")%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Expense Details Table -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Expense Details</h5>
+                <div>
+                    <select id="statusFilter" class="form-select form-select-sm" style="width: auto; display: inline-block;">
+                        <option value="">All Status</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Property</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.Expenses.OrderByDescending(x => x.RecordedDate))
+                            {
+                                <tr class="expense-row" data-status="@e.Status">
+                                    <td>@e.RecordedDate.ToString("MMM dd, yyyy")</td>
+                                    <td>@e.Property?.Name</td>
+                                    <td>
+                                        <span class="badge bg-info">@e.Category</span>
+                                    </td>
+                                    <td>@e.Description</td>
+                                    <td>
+                                        <span class="badge @(e.Status == ExpenseStatus.Approved ? "bg-success" : e.Status == ExpenseStatus.Pending ? "bg-warning text-dark" : "bg-danger")">
+                                            @e.Status
+                                        </span>
+                                    </td>
+                                    <td><strong>@e.Amount.ToString("C0")</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Category Chart
+        @if (Model.Expenses.Count > 0)
+        {
+            var categoryData = Model.Expenses.GroupBy(e => e.Category)
+                .Select(g => new { Category = g.Key, Amount = g.Sum(e => e.Amount) })
+                .OrderByDescending(g => g.Amount)
+                .ToList();
+            
+            var categoryJson = System.Text.Json.JsonSerializer.Serialize(categoryData.Select(c => new { c.Category, c.Amount }));
+            <text>
+            const categoryCtx = document.getElementById('categoryChart');
+            if (categoryCtx) {
+                const categoryData = @Html.Raw(categoryJson);
+                const categoryColors = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0', '#6f42c1', '#fd7e14'];
+                new Chart(categoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categoryData.map(c => c.category),
+                        datasets: [{
+                            data: categoryData.map(c => c.amount),
+                            backgroundColor: categoryColors.slice(0, categoryData.length),
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            </text>
+        }
+
+        // Status Chart
+        @{
+            var statusData = Model.Expenses
+                .GroupBy(e => e.Status)
+                .Select(g => new { Status = g.Key.ToString(), Amount = g.Sum(e => e.Amount) })
+                .ToList();
+            var statusJson = System.Text.Json.JsonSerializer.Serialize(statusData);
+        }
+        @if (Model.Expenses.Count > 0)
+        {
+            <text>
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                const statusData = @Html.Raw(statusJson);
+                const statusColors = {
+                    'Approved': '#198754',
+                    'Pending': '#ffc107',
+                    'Rejected': '#dc3545'
+                };
+                new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: statusData.map(s => s.status),
+                        datasets: [{
+                            label: 'Amount',
+                            data: statusData.map(s => s.amount),
+                            backgroundColor: statusData.map(s => statusColors[s.status]),
+                            borderColor: '#fff',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    callback: function(value) {
+                                        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            </text>
+        }
+
+        // Status Filter
+        document.getElementById('statusFilter')?.addEventListener('change', function() {
+            const selectedStatus = this.value;
+            document.querySelectorAll('.expense-row').forEach(row => {
+                if (selectedStatus === '' || row.getAttribute('data-status') === selectedStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+}

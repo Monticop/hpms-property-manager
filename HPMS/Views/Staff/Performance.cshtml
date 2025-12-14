@@ -1,0 +1,184 @@
+@{
+    ViewData["Title"] = "Officer Performance";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    var officer = ViewBag.Officer as HPMS.Areas.Identity.Data.ApplicationUser;
+    var properties = ViewBag.Properties as List<HPMS.Property> ?? new List<HPMS.Property>();
+    var monthlyData = ViewBag.MonthlyData as List<object> ?? new List<object>();
+    var totalProperties = ViewBag.TotalProperties as int? ?? 0;
+    var occupiedUnits = ViewBag.OccupiedUnits as int? ?? 0;
+    var vacantUnits = ViewBag.VacantUnits as int? ?? 0;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-user me-2"></i>@officer?.Name - Performance</h2>
+        <a href="/Staff/Officers" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Officers
+        </a>
+    </div>
+
+    <!-- Officer Info -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <div class="avatar-circle-large bg-primary text-white mb-3">
+                        @officer?.Name?.Substring(0, 1).ToUpper()
+                    </div>
+                    <h4>@officer?.Name</h4>
+                    <p class="text-muted">@officer?.Email</p>
+                    <p class="text-muted">@officer?.PhoneNumber</p>
+                    @if (officer?.IsActive == true)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactive</span>
+                    }
+                </div>
+                <div class="col-md-9">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h3>@totalProperties</h3>
+                                    <p class="mb-0">Properties Managed</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h3>@occupiedUnits</h3>
+                                    <p class="mb-0">Occupied Units</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h3>@vacantUnits</h3>
+                                    <p class="mb-0">Vacant Units</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 Month Performance -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>6 Month Performance</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Revenue Collected</th>
+                            <th>Commission Earned</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (dynamic data in monthlyData)
+                        {
+                            <tr>
+                                <td>@data.Month</td>
+                                <td><strong>@((decimal)data.Revenue).ToString("C0")</strong></td>
+                                <td><span class="text-success">@((decimal)data.Commission).ToString("C0")</span></td>
+                            </tr>
+                        }
+                        @if (monthlyData.Any())
+                        {
+                            var totalRevenue = monthlyData.Sum(d => (decimal)((dynamic)d).Revenue);
+                            var totalCommission = monthlyData.Sum(d => (decimal)((dynamic)d).Commission);
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td>@totalRevenue.ToString("C0")</td>
+                                <td class="text-success">@totalCommission.ToString("C0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Properties Managed -->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-building me-2"></i>Properties Managed</h5>
+        </div>
+        <div class="card-body">
+            @if (properties.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Location</th>
+                                <th>Total Units</th>
+                                <th>Occupied</th>
+                                <th>Vacant</th>
+                                <th>Occupancy Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var property in properties)
+                            {
+                                var totalUnits = property.Units?.Count ?? 0;
+                                var occupied = property.Units?.Count(u => u.Status == HPMS.UnitStatus.Occupied) ?? 0;
+                                var vacant = property.Units?.Count(u => u.Status == HPMS.UnitStatus.Vacant) ?? 0;
+                                var occupancyRate = totalUnits > 0 ? (occupied * 100.0 / totalUnits) : 0;
+                                
+                                <tr>
+                                    <td><strong>@property.Name</strong></td>
+                                    <td>@property.District, @property.Region</td>
+                                    <td>@totalUnits</td>
+                                    <td><span class="badge bg-success">@occupied</span></td>
+                                    <td><span class="badge bg-warning">@vacant</span></td>
+                                    <td>
+                                        <div class="progress" style="height: 25px;">
+                                            <div class="progress-bar @(occupancyRate >= 80 ? "bg-success" : occupancyRate >= 50 ? "bg-warning" : "bg-danger")" 
+                                                 role="progressbar" 
+                                                 style="width: @occupancyRate%">
+                                                @occupancyRate.ToString("F0")%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-building fa-4x text-muted mb-3"></i>
+                    <h5>No Properties Assigned</h5>
+                    <p class="text-muted">This officer has no properties assigned yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle-large {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: bold;
+    }
+</style>

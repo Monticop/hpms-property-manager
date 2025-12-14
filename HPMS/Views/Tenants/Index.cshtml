@@ -1,0 +1,237 @@
+@model HPMS.Models.TenantViewModel
+@{
+    ViewData["Title"] = "Tenants";
+    Layout = "~/Pages/Shared/_DashboardLayout.cshtml";
+    var filter = ViewBag.CurrentFilter as HPMS.Models.TenantFilter;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Tenant Management</h2>
+            <p class="text-muted">View and manage all tenants</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Total Tenants</p>
+                            <h3 class="mb-0">@Model.TotalTenants</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Active</p>
+                            <h3 class="mb-0">@Model.ActiveTenants</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="fas fa-user-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Inactive</p>
+                            <h3 class="mb-0">@Model.InactiveTenants</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-user-times fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Outstanding</p>
+                            <h3 class="mb-0">@Model.TotalOutstanding.ToString("C")</h3>
+                        </div>
+                        <div class="text-danger">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <button class="btn btn-link text-decoration-none p-0 w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                <i class="fas fa-filter me-2"></i>Filters
+                <i class="fas fa-chevron-down float-end"></i>
+            </button>
+        </div>
+        <div id="filterCollapse" class="collapse show">
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small">District</label>
+                            <select name="District" class="form-select">
+                                <option value="">All Districts</option>
+                                @foreach (var district in ViewBag.Districts as List<string>)
+                                {
+                                    <option value="@district" selected="@(filter?.District == district)">@district</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Region</label>
+                            <select name="Region" class="form-select">
+                                <option value="">All Regions</option>
+                                @foreach (var region in ViewBag.Regions as List<string>)
+                                {
+                                    <option value="@region" selected="@(filter?.Region == region)">@region</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Property</label>
+                            <select name="PropertyId" class="form-select">
+                                <option value="">All Properties</option>
+                                @foreach (var property in ViewBag.Properties as List<HPMS.Property>)
+                                {
+                                    <option value="@property.Id" selected="@(filter?.PropertyId == property.Id)">@property.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Status</label>
+                            <select name="Status" class="form-select">
+                                <option value="">All Statuses</option>
+                                @foreach (var status in ViewBag.Statuses as List<string>)
+                                {
+                                    <option value="@status" selected="@(filter?.Status == status)">@status</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Clear
+                            </a>
+                            <a href="@Url.Action("ExportToExcel", filter)" class="btn btn-success ms-auto">
+                                <i class="fas fa-file-excel me-2"></i>Export to Excel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tenants Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Tenants (@Model.TotalTenants)</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tenant Name</th>
+                            <th>Contact</th>
+                            <th>Property</th>
+                            <th>Unit</th>
+                            <th>Rent Amount</th>
+                            <th>Lease Period</th>
+                            <th>Status</th>
+                            <th>Total Paid</th>
+                            <th>Outstanding</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var tenant in Model.Tenants)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@tenant.TenantName</strong>
+                                </td>
+                                <td>
+                                    <div class="small">
+                                        <div><i class="fas fa-envelope me-1"></i>@tenant.Email</div>
+                                        <div><i class="fas fa-phone me-1"></i>@tenant.Phone</div>
+                                    </div>
+                                </td>
+                                <td>@tenant.PropertyName</td>
+                                <td><span class="badge bg-secondary">@tenant.UnitCode</span></td>
+                                <td><strong>@tenant.RentAmount.ToString("C")</strong></td>
+                                <td class="small">
+                                    <div>Start: @tenant.LeaseStart?.ToString("dd MMM yyyy")</div>
+                                    <div>End: @tenant.LeaseEnd?.ToString("dd MMM yyyy")</div>
+                                    @if (tenant.DaysUntilLeaseEnd > 0 && tenant.DaysUntilLeaseEnd < 30)
+                                    {
+                                        <div class="text-warning"><i class="fas fa-exclamation-circle"></i> Expires in @tenant.DaysUntilLeaseEnd days</div>
+                                    }
+                                    else if (tenant.DaysUntilLeaseEnd < 0)
+                                    {
+                                        <div class="text-danger"><i class="fas fa-times-circle"></i> Expired</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (tenant.Status == "Active")
+                                    {
+                                        <span class="badge bg-success">@tenant.Status</span>
+                                    }
+                                    else if (tenant.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning">@tenant.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@tenant.Status</span>
+                                    }
+                                </td>
+                                <td class="text-success"><strong>@tenant.TotalPaid.ToString("C")</strong></td>
+                                <td>
+                                    @if (tenant.OutstandingBalance > 0)
+                                    {
+                                        <strong class="text-danger">@tenant.OutstandingBalance.ToString("C")</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!Model.Tenants.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No tenants found matching the selected filters.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,296 @@
+@{
+    ViewData["Title"] = "Pending Approvals";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    var pendingWorkOrders = ViewBag.PendingWorkOrders as List<HPMS.WorkOrder> ?? new List<HPMS.WorkOrder>();
+    var pendingExpenses = ViewBag.PendingExpenses as List<HPMS.Expense> ?? new List<HPMS.Expense>();
+    var userRole = ViewBag.UserRole as HPMS.Areas.Identity.Data.UserRole?;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-check-circle me-2"></i>Pending Approvals</h2>
+        <div>
+            @if (userRole == HPMS.Areas.Identity.Data.UserRole.Supervisor)
+            {
+                <span class="badge bg-warning text-dark">Supervisor - Under 100K</span>
+            }
+            else if (userRole == HPMS.Areas.Identity.Data.UserRole.Manager)
+            {
+                <span class="badge bg-info">Manager - 100K to 250K</span>
+            }
+            else if (userRole == HPMS.Areas.Identity.Data.UserRole.SuperAdmin)
+            {
+                <span class="badge bg-danger">Super Admin - Over 250K</span>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-tools fa-3x text-warning mb-3"></i>
+                    <h3>@pendingWorkOrders.Count</h3>
+                    <p class="mb-0">Pending Work Orders</p>
+                    <small class="text-muted">Total: @pendingWorkOrders.Sum(w => w.Cost ?? 0).ToString("C0")</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-receipt fa-3x text-info mb-3"></i>
+                    <h3>@pendingExpenses.Count</h3>
+                    <p class="mb-0">Pending Expenses</p>
+                    <small class="text-muted">Total: @pendingExpenses.Sum(e => e.Amount).ToString("C0")</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Work Orders -->
+    <div class="card mb-4">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">
+                <i class="fas fa-tools me-2"></i>
+                Pending Work Orders
+                <span class="badge bg-light text-dark ms-2">@pendingWorkOrders.Count</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (pendingWorkOrders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Property</th>
+                                <th>Description</th>
+                                <th>Technician</th>
+                                <th>Cost</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var workOrder in pendingWorkOrders)
+                            {
+                                <tr>
+                                    <td>@workOrder.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <strong>@workOrder.Property?.Name</strong>
+                                        <br><small class="text-muted">@workOrder.Property?.District</small>
+                                    </td>
+                                    <td>
+                                        @workOrder.Description
+                                        <br><small class="text-muted">Type: @workOrder.Type</small>
+                                    </td>
+                                    <td>@workOrder.Technician?.Name</td>
+                                    <td><strong>@workOrder.Cost?.ToString("C0")</strong></td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#approveModal@(workOrder.Id)">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal@(workOrder.Id)">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Approve Modal -->
+                                <div class="modal fade" id="approveModal@(workOrder.Id)" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form asp-action="ApproveWorkOrder" method="post">
+                                                <input type="hidden" name="id" value="@workOrder.Id" />
+                                                <div class="modal-header bg-success text-white">
+                                                    <h5 class="modal-title">Approve Work Order</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p><strong>Property:</strong> @workOrder.Property?.Name</p>
+                                                    <p><strong>Cost:</strong> @workOrder.Cost?.ToString("C0")</p>
+                                                    <p><strong>Description:</strong> @workOrder.Description</p>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Approval Comments (Optional)</label>
+                                                        <textarea name="comments" class="form-control" rows="3"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-success">Approve</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Reject Modal -->
+                                <div class="modal fade" id="rejectModal@(workOrder.Id)" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form asp-action="RejectWorkOrder" method="post">
+                                                <input type="hidden" name="id" value="@workOrder.Id" />
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title">Reject Work Order</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p><strong>Property:</strong> @workOrder.Property?.Name</p>
+                                                    <p><strong>Cost:</strong> @workOrder.Cost?.ToString("C0")</p>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Rejection Reason (Required)</label>
+                                                        <textarea name="comments" class="form-control" rows="3" required></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-danger">Reject</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                    <h5>No Pending Work Orders</h5>
+                    <p class="text-muted">All work orders have been processed.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Pending Expenses -->
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-receipt me-2"></i>
+                Pending Expenses
+                <span class="badge bg-light text-dark ms-2">@pendingExpenses.Count</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (pendingExpenses.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Property</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Recorded By</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var expense in pendingExpenses)
+                            {
+                                <tr>
+                                    <td>@expense.RecordedDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <strong>@expense.Property?.Name</strong>
+                                    </td>
+                                    <td>@expense.Category</td>
+                                    <td>@expense.Description</td>
+                                    <td>@expense.RecordedBy?.Name</td>
+                                    <td><strong>@expense.Amount.ToString("C0")</strong></td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#approveExpenseModal@(expense.Id)">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectExpenseModal@(expense.Id)">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Approve Expense Modal -->
+                                <div class="modal fade" id="approveExpenseModal@(expense.Id)" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form asp-action="ApproveExpense" method="post">
+                                                <input type="hidden" name="id" value="@expense.Id" />
+                                                <div class="modal-header bg-success text-white">
+                                                    <h5 class="modal-title">Approve Expense</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p><strong>Property:</strong> @expense.Property?.Name</p>
+                                                    <p><strong>Category:</strong> @expense.Category</p>
+                                                    <p><strong>Amount:</strong> @expense.Amount.ToString("C0")</p>
+                                                    <p><strong>Description:</strong> @expense.Description</p>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Approval Comments (Optional)</label>
+                                                        <textarea name="comments" class="form-control" rows="3"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-success">Approve</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Reject Expense Modal -->
+                                <div class="modal fade" id="rejectExpenseModal@(expense.Id)" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form asp-action="RejectExpense" method="post">
+                                                <input type="hidden" name="id" value="@expense.Id" />
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title">Reject Expense</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p><strong>Property:</strong> @expense.Property?.Name</p>
+                                                    <p><strong>Amount:</strong> @expense.Amount.ToString("C0")</p>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Rejection Reason (Required)</label>
+                                                        <textarea name="comments" class="form-control" rows="3" required></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-danger">Reject</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                    <h5>No Pending Expenses</h5>
+                    <p class="text-muted">All expenses have been processed.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

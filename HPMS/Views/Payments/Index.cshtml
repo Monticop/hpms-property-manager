@@ -1,0 +1,278 @@
+@model HPMS.Models.PaymentViewModel
+@{
+    ViewData["Title"] = "Payment Records";
+    Layout = "~/Pages/Shared/_DashboardLayout.cshtml";
+    var filter = ViewBag.CurrentFilter as HPMS.Models.PaymentFilter;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Payment Records</h2>
+            <p class="text-muted">Track and manage all payments</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Total Payments</p>
+                            <h3 class="mb-0">@Model.TotalPayments.ToString("C")</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="fas fa-money-bill-wave fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Rent Collected</p>
+                            <h3 class="mb-0">@Model.TotalRent.ToString("C")</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="fas fa-home fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Deposits</p>
+                            <h3 class="mb-0">@Model.TotalDeposits.ToString("C")</h3>
+                        </div>
+                        <div class="text-info">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Service Charges</p>
+                            <h3 class="mb-0">@Model.TotalServiceCharges.ToString("C")</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="fas fa-tools fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <button class="btn btn-link text-decoration-none p-0 w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                <i class="fas fa-filter me-2"></i>Filters
+                <i class="fas fa-chevron-down float-end"></i>
+            </button>
+        </div>
+        <div id="filterCollapse" class="collapse show">
+            <div class="card-body">
+                <form method="get" asp-action="Index">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label small">Year</label>
+                            <select name="Year" class="form-select">
+                                <option value="">All Years</option>
+                                @foreach (var year in ViewBag.Years as List<int>)
+                                {
+                                    <option value="@year" selected="@(filter?.Year == year)">@year</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Month</label>
+                            <select name="Month" class="form-select">
+                                <option value="">All Months</option>
+                                @foreach (var month in ViewBag.Months as IEnumerable<dynamic>)
+                                {
+                                    <option value="@month.Value" selected="@(filter?.Month == month.Value)">@month.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">District</label>
+                            <select name="District" class="form-select">
+                                <option value="">All Districts</option>
+                                @foreach (var district in ViewBag.Districts as List<string>)
+                                {
+                                    <option value="@district" selected="@(filter?.District == district)">@district</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Region</label>
+                            <select name="Region" class="form-select">
+                                <option value="">All Regions</option>
+                                @foreach (var region in ViewBag.Regions as List<string>)
+                                {
+                                    <option value="@region" selected="@(filter?.Region == region)">@region</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Property</label>
+                            <select name="PropertyId" class="form-select">
+                                <option value="">All Properties</option>
+                                @foreach (var property in ViewBag.Properties as List<HPMS.Property>)
+                                {
+                                    <option value="@property.Id" selected="@(filter?.PropertyId == property.Id)">@property.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Status</label>
+                            <select name="PaymentStatus" class="form-select">
+                                <option value="">All Statuses</option>
+                                @foreach (var status in ViewBag.PaymentStatuses as List<string>)
+                                {
+                                    <option value="@status" selected="@(filter?.PaymentStatus == status)">@status</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Type</label>
+                            <select name="PaymentType" class="form-select">
+                                <option value="">All Types</option>
+                                @foreach (var type in ViewBag.PaymentTypes as List<string>)
+                                {
+                                    <option value="@type" selected="@(filter?.PaymentType == type)">@type</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-10 d-flex align-items-end gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Clear
+                            </a>
+                            <a href="@Url.Action("ExportToExcel", filter)" class="btn btn-success ms-auto">
+                                <i class="fas fa-file-excel me-2"></i>Export to Excel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Payment Records (@Model.PaymentCount)</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Property</th>
+                            <th>Unit</th>
+                            <th>Tenant</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Channel</th>
+                            <th>Status</th>
+                            <th>Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td>@payment.Date.ToString("dd MMM yyyy")</td>
+                                <td>@payment.PropertyName</td>
+                                <td>@payment.UnitCode</td>
+                                <td>@payment.TenantName</td>
+                                <td><strong>@payment.Amount.ToString("C")</strong></td>
+                                <td>
+                                    <span class="badge bg-info">@payment.PaymentType</span>
+                                </td>
+                                <td>@payment.PaymentChannel</td>
+                                <td>
+                                    @if (payment.Status == "Completed")
+                                    {
+                                        <span class="badge bg-success">@payment.Status</span>
+                                    }
+                                    else if (payment.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning">@payment.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@payment.Status</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@payment.ReferenceNumber</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (!Model.Payments.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No payments found matching the selected filters.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Monthly Stats -->
+    @if (Model.MonthlyStats.Any())
+    {
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Monthly Payment Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var stat in Model.MonthlyStats)
+                    {
+                        <div class="col-md-2 mb-3">
+                            <div class="text-center p-3 border rounded">
+                                <h6 class="text-muted mb-2">@stat.MonthName</h6>
+                                <h4 class="mb-1">@stat.TotalAmount.ToString("C")</h4>
+                                <small class="text-muted">@stat.PaymentCount payments</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-submit form on filter change (optional)
+        document.querySelectorAll('select[name]').forEach(select => {
+            select.addEventListener('change', function() {
+                // Uncomment to enable auto-submit
+                // this.form.submit();
+            });
+        });
+    </script>
+}

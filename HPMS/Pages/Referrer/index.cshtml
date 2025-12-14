@@ -1,0 +1,119 @@
+@page
+@model HPMS.Pages.Referrer.IndexModel
+@{ 
+    ViewData["Title"] = "Referrer Dashboard";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+     }
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt me-2"></i>Referrer Dashboard</h2>
+        <a href="/Properties/Refer" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Refer New Property
+        </a>
+    </div>
+
+    <!-- Commission Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h5>Referred Properties</h5>
+                    <h2>@Model.ReferredProperties</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body text-center">
+                    <h5>Total Commissions</h5>
+                    <h2>@Model.TotalCommissions.ToString("C0")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h5>Monthly Commissions</h5>
+                    <h2>@Model.MonthlyCommissions.ToString("C0")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body text-center">
+                    <h5>Active Properties</h5>
+                    <h2>@Model.ActiveProperties</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- My Referrals -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building me-2"></i>
+                        My Referred Properties
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.MyReferrals.Any())
+                    {
+                        foreach (var property in Model.MyReferrals)
+                        {
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                <div>
+                                    <h6 class="mb-1">@property.Name</h6>
+                                    <small class="text-muted">Owner: @property.Owner?.Name</small>
+                                    <br>
+                                    <small class="text-muted">@property.Address</small>
+                                </div>
+                                <span class="badge bg-success">20% Commission</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No referred properties</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Commissions -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        Recent Commissions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentCommissions.Any())
+                    {
+                        foreach (var commission in Model.RecentCommissions)
+                        {
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                <div>
+                                    <h6 class="mb-1">@commission.Payment?.Property?.Name</h6>
+                                    <small class="text-muted">@commission.CommissionDate.ToString("MMM dd, yyyy")</small>
+                                    <br>
+                                    <small class="text-muted">20% Lifetime Commission</small>
+                                </div>
+                                <h6 class="text-success">@commission.ReferrerAmount.ToString("C0")</h6>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No commission history</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

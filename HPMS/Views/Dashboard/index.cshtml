@@ -1,0 +1,308 @@
+@model HPMS.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Dashboard Overview</h1>
+        <p class="text-muted mb-0">Welcome back, @ViewBag.UserName</p>
+    </div>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary btn-sm" onclick="refreshDashboard()">
+            <i class="fas fa-sync-alt me-1"></i>Refresh
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="exportDashboard()">
+            <i class="fas fa-download me-1"></i>Export
+        </button>
+    </div>
+</div>
+
+<!-- Role Badge -->
+<div class="mb-4">
+    <span class="badge bg-primary fs-6">
+        <i class="fas fa-user-tag me-2"></i>Role: @ViewBag.UserRole
+    </span>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card card-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number text-primary" id="totalProperties">@Model.TotalProperties</div>
+                        <div class="stat-title">TOTAL PROPERTIES</div>
+                    </div>
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-building"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card card-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number text-success" id="occupiedUnits">@Model.OccupiedUnits</div>
+                        <div class="stat-title">OCCUPIED UNITS</div>
+                    </div>
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-home"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card card-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number text-warning" id="vacantUnits">@Model.VacantUnits</div>
+                        <div class="stat-title">VACANT UNITS</div>
+                    </div>
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card card-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number text-danger" id="pendingMaintenance">@Model.PendingMaintenance</div>
+                        <div class="stat-title">PENDING MAINTENANCE</div>
+                    </div>
+                    <div class="stat-icon text-danger">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Stats Row -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card card-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number text-info">@Model.PendingApprovals</div>
+                        <div class="stat-title">PENDING APPROVALS</div>
+                    </div>
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card" style="border-left: 4px solid #9333ea;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number" style="color: #9333ea;">@Model.MonthlyRevenue.ToString("C0")</div>
+                        <div class="stat-title">MONTHLY REVENUE</div>
+                    </div>
+                    <div class="stat-icon" style="color: #9333ea;">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card" style="border-left: 4px solid #ec4899;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number" style="color: #ec4899;">@Model.OutstandingArrears.ToString("C0")</div>
+                        <div class="stat-title">OUTSTANDING ARREARS</div>
+                    </div>
+                    <div class="stat-icon" style="color: #ec4899;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card" style="border-left: 4px solid #14b8a6;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-number" style="color: #14b8a6;">@Model.OverdueRentals</div>
+                        <div class="stat-title">OVERDUE RENTALS</div>
+                    </div>
+                    <div class="stat-icon" style="color: #14b8a6;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Role-specific sections -->
+@if (ViewBag.UserRole == "SuperAdmin" || ViewBag.UserRole == "Manager")
+{
+    <div class="row mb-4">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-users me-2"></i>Staff Overview
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-primary mb-3">@Model.TotalStaff</h2>
+                    <p class="text-muted">Total Staff Members</p>
+                    <a href="/Staff" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>Manage Staff
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <i class="fas fa-chart-line me-2"></i>Company Profit
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-success mb-3">@Model.NetCompanyProfit.ToString("C0")</h2>
+                    <p class="text-muted">Net Company Profit</p>
+                    <a href="/Reports/Consolidated" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-chart-bar me-1"></i>View Report
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <i class="fas fa-receipt me-2"></i>Expenses
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-warning mb-3">@Model.CompanyExpenses.ToString("C0")</h2>
+                    <p class="text-muted">Company Expenses</p>
+                    <a href="/Expenses" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-list me-1"></i>View Expenses
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                <small class="text-muted">Frequently used actions</small>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @if (ViewBag.UserRole == "SuperAdmin" || ViewBag.UserRole == "Manager" || ViewBag.UserRole == "Owner")
+                    {
+                        <div class="col-auto">
+                            <a href="@Url.Action("Create", "Properties")" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add Property
+                            </a>
+                        </div>
+                    }
+                    @if (ViewBag.UserRole != "Tenant")
+                    {
+                        <div class="col-auto">
+                            <a href="@Url.Action("Create", "Units")" class="btn btn-success">
+                                <i class="fas fa-home me-2"></i>Add Unit
+                            </a>
+                        </div>
+                        <div class="col-auto">
+                            <a href="@Url.Action("Create", "WorkOrders")" class="btn btn-warning">
+                                <i class="fas fa-tools me-2"></i>Create Work Order
+                            </a>
+                        </div>
+                        <div class="col-auto">
+                            <a href="@Url.Action("Create", "Expenses")" class="btn btn-info">
+                                <i class="fas fa-receipt me-2"></i>Record Expense
+                            </a>
+                        </div>
+                    }
+                    <div class="col-auto">
+                        <a href="@Url.Action("Index", "Payments")" class="btn btn-secondary">
+                            <i class="fas fa-money-bill me-2"></i>View Payments
+                        </a>
+                    </div>
+                    <div class="col-auto">
+                        <a href="@Url.Action("Index", "Reports")" class="btn btn-dark">
+                            <i class="fas fa-chart-bar me-2"></i>View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function refreshDashboard() {
+            fetch('@Url.Action("GetDashboardStats", "Dashboard")')
+                .then(response => response.json())
+                .then(data => {
+                    if (data) {
+                        document.getElementById('totalProperties').textContent = data.totalProperties || 0;
+                        document.getElementById('occupiedUnits').textContent = data.occupiedUnits || 0;
+                        document.getElementById('vacantUnits').textContent = data.vacantUnits || 0;
+                        document.getElementById('pendingMaintenance').textContent = data.pendingMaintenance || 0;
+                        
+                        // Show success message
+                        showToast('Dashboard refreshed successfully!', 'success');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error refreshing dashboard:', error);
+                    showToast('Failed to refresh dashboard', 'error');
+                });
+        }
+
+        function exportDashboard() {
+            window.print();
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed top-0 end-0 m-3`;
+            toast.style.zIndex = '9999';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Auto-refresh every 5 minutes
+        setInterval(refreshDashboard, 300000);
+    </script>
+}

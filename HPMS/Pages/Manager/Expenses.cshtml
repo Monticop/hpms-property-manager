@@ -1,0 +1,89 @@
+@page
+@model HPMS.Pages.Manager.ExpensesModel
+@{
+    ViewData["Title"] = "Company Expenses";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-receipt me-2"></i>Company Expenses</h2>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.TotalExpenses.ToString("C0")</h3>
+                    <p class="mb-0">Total Expenses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.PendingAmount.ToString("C0")</h3>
+                    <p class="mb-0">Pending Approval</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.ApprovedAmount.ToString("C0")</h3>
+                    <p class="mb-0">Approved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.CompanyExpenses.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>No company expenses recorded.
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Expense History</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Property</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Recorded By</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var expense in Model.CompanyExpenses)
+                            {
+                                <tr>
+                                    <td>@expense.RecordedDate.ToString("MMM dd, yyyy")</td>
+                                    <td>@expense.Property?.Name</td>
+                                    <td><span class="badge bg-info">@expense.Category</span></td>
+                                    <td>@expense.Description</td>
+                                    <td><strong>@expense.Amount.ToString("C0")</strong></td>
+                                    <td>@expense.RecordedBy?.Name</td>
+                                    <td>
+                                        <span class="badge @(expense.Status == ExpenseStatus.Approved ? "bg-success" : expense.Status == ExpenseStatus.Pending ? "bg-warning text-dark" : "bg-danger")">
+                                            @expense.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,128 @@
+﻿@page
+@using Microsoft.AspNetCore.Authentication
+@model LoginModel
+@{
+    ViewData["Title"] = "Log in";
+    Layout = "_Layout";
+}
+
+<style>
+    .login-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 20px;
+    }
+    
+    .login-card {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+    
+    .login-card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .login-card-body {
+        padding: 30px;
+        background: white;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-card-header">
+            <h2 class="mb-0">@ViewData["Title"]</h2>
+            <p class="mb-0 mt-2" style="opacity: 0.9;">Habineza Property Management</p>
+        </div>
+        <div class="login-card-body">
+
+        <!-- Validation Summary -->
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label fw-bold">Email address</label>
+                <input asp-for="Input.Email"
+                       class="form-control border-2 px-3 py-2 rounded-pill"
+                       placeholder="Enter your email"
+                       autocomplete="username"
+                       style="border-color: #667eea !important;" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label fw-bold">Password</label>
+                <input asp-for="Input.Password"
+                       type="password"
+                       class="form-control border-2 px-3 py-2 rounded-pill"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       style="border-color: #667eea !important;" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn w-100 rounded-pill py-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600; border: none;">Log in</button>
+
+            <div class="text-center mt-3">
+                <a asp-page="./ForgotPassword" class="text-decoration-none" style="color: #667eea; font-weight: bold;">Forgot your password?</a>
+            </div>
+        </form>
+        </div>
+
+        <hr class="my-0" />
+        
+        <!-- External Login Section -->
+        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+        {
+            var providers = Model.ExternalLogins?.AsEnumerable() ?? Enumerable.Empty<AuthenticationScheme>();
+            <div style="padding: 20px 30px 30px; background: white;">
+                <div class="text-center">
+                    <p class="text-muted mb-3" style="font-size: 0.9rem;">Or log in with</p>
+                    <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        @foreach (var provider in providers)
+                        {
+                            <button type="submit" 
+                                    class="btn btn-outline-danger w-100 rounded-pill py-2 mb-2"
+                                    name="provider" 
+                                    value="@provider.Name"
+                                    title="Log in using your @provider.DisplayName account"
+                                    style="border-color: #667eea; color: #667eea;">
+                                <i class="fab fa-google me-2"></i>Sign in with Google
+                            </button>
+                        }
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div style="padding: 20px 30px; background: white; border-top: 1px solid #e0e0e0;">
+            <div class="text-center">
+                <p class="mb-0">Don't have an account?
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl"
+                       class="text-decoration-none fw-bold" style="color: #667eea;">Register here</a>
+                </p>
+            </div>
+        </div>
+
+        </div> <!-- end login-card-body -->
+    </div> <!-- end login-card -->
+</div> <!-- end login-container -->
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

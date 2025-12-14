@@ -1,0 +1,281 @@
+@page
+@model HPMS.Pages.Property_Officer.IndexModel
+@{
+    ViewData["Title"] = "Property Officer Dashboard";
+     Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+      }
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt me-2"></i>Property Officer Dashboard</h2>
+        <div>
+            <a href="/Property Officer/PaymentGuide" class="btn btn-info btn-sm me-2">
+                <i class="fas fa-question-circle me-1"></i>Payment Guide
+            </a>
+            <a href="/Maintenance" class="btn btn-primary me-2">
+                <i class="fas fa-plus me-1"></i>New Maintenance
+            </a>
+            <a href="/Property Officer/RecordPayments" class="btn btn-outline-primary">
+                <i class="fas fa-receipt me-1"></i>Record Payment
+            </a>
+        </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h5>Assigned Properties</h5>
+                    <h2>@Model.AssignedProperties</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body text-center">
+                    <h5>Rent Collected</h5>
+                    <h2>@Model.TotalRentCollected.ToString("C0")</h2>
+                    <small>This Month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h5>Monthly Commission</h5>
+                    <h2>@Model.MonthlyCommission.ToString("C0")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body text-center">
+                    <h5>Occupied Units</h5>
+                    <h2>@Model.OccupiedUnits/@Model.TotalUnits</h2>
+                    <small>@((Model.TotalUnits > 0 ? (Model.OccupiedUnits * 100 / Model.TotalUnits) : 0))% Occupancy</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="text-warning mb-2">@Model.PendingMaintenance</h2>
+                            <div class="stat-title">PENDING MAINTENANCE</div>
+                        </div>
+                        <div class="stat-icon text-warning">
+                            <i class="fas fa-wrench"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/Maintenance" class="btn btn-sm btn-outline-warning w-100">
+                            <i class="fas fa-list me-1"></i>View Orders
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="text-success mb-2">@Model.RentCollections</h2>
+                            <div class="stat-title">RENT COLLECTIONS</div>
+                            <small class="text-muted">This Month</small>
+                        </div>
+                        <div class="stat-icon text-success">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/Payments" class="btn btn-sm btn-outline-success w-100">
+                            <i class="fas fa-plus me-1"></i>Record Payment
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="text-danger mb-2">@Model.OverdueRentals</h2>
+                            <div class="stat-title">OVERDUE RENTALS</div>
+                        </div>
+                        <div class="stat-icon text-danger">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/Occupancy" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="fas fa-phone me-1"></i>Overdue Rentals
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="text-info mb-2">@Model.TenantComplaints</h2>
+                            <div class="stat-title">TENANT COMPLAINTS</div>
+                        </div>
+                        <div class="stat-icon text-info">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/Property Officer/Complaints" class="btn btn-sm btn-outline-info w-100">
+                            <i class="fas fa-reply me-1"></i>Respond
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Properties Overview -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-building me-2"></i>Assigned Properties</h5>
+            <span class="badge bg-primary">@Model.AssignedProperties total</span>
+        </div>
+        <div class="card-body">
+            @if (Model.MyProperties.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-3 g-3">
+                    @foreach (var property in Model.MyProperties)
+                    {
+                        var totalUnits = property.Units.Count;
+                        var occupiedUnits = property.Units.Count(u => u.Status == UnitStatus.Occupied);
+                        var occupancy = totalUnits > 0 ? (decimal)occupiedUnits / totalUnits * 100 : 0;
+                        <div class="col">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+                                    <div class="d-flex justify-content-between align-items-center text-white">
+                                        <div>
+                                            <h6 class="mb-0">@property.Name</h6>
+                                            <small>@property.Address</small>
+                                        </div>
+                                        <span class="badge bg-light text-primary">@property.PropertyType</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <small class="text-muted">Occupancy</small>
+                                        <div class="d-flex justify-content-between">
+                                            <span>@occupiedUnits / @totalUnits units</span>
+                                            <strong>@occupancy.ToString("F0")%</strong>
+                                        </div>
+                                        <div class="progress" style="height:8px;">
+                                            <div class="progress-bar @(occupancy >= 80 ? "bg-success" : occupancy >= 50 ? "bg-warning" : "bg-danger")" style="width:@occupancy%"></div>
+                                        </div>
+                                    </div>
+                                    <hr class="my-2" />
+                                    <div class="row g-2 text-muted small">
+                                        <div class="col-6">
+                                            <i class="fas fa-user me-1"></i>@property.Owner?.Name
+                                        </div>
+                                        <div class="col-6 text-end">
+                                            <i class="fas fa-percent me-1"></i>@property.FeeRate.ToString("F1")% fee
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent d-flex justify-content-between">
+                                    <a class="btn btn-sm btn-outline-primary" href="/Properties/Details/@property.Id">
+                                        <i class="fas fa-eye me-1"></i>Details
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-success" href="/Payments?PropertyId=@property.Id">
+                                        <i class="fas fa-money-check-alt me-1"></i>Payments
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No properties assigned yet.</p>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Maintenance -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>
+                        Recent Maintenance Requests
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentWorkOrders.Any())
+                    {
+                        foreach (var workOrder in Model.RecentWorkOrders)
+                        {
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                <div>
+                                    <h6 class="mb-1">@workOrder.Property?.Name</h6>
+                                    <small class="text-muted">@workOrder.Description</small>
+                                    <br>
+                                    <small class="text-muted">@workOrder.CreatedDate.ToString("MMM dd") • @workOrder.Type</small>
+                                </div>
+                                <span class="badge bg-warning">@workOrder.Status</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent maintenance requests</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        Recent Rent Payments
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentPayments.Any())
+                    {
+                        foreach (var payment in Model.RecentPayments)
+                        {
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                <div>
+                                    <h6 class="mb-1">@payment.Property?.Name</h6>
+                                    <small class="text-muted">@payment.Amount.ToString("C0")</small>
+                                    <br>
+                                    <small class="text-muted">@payment.Date.ToString("MMM dd") • @payment.PaymentChannel</small>
+                                </div>
+                                <span class="badge bg-success">@payment.Status</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent payments</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

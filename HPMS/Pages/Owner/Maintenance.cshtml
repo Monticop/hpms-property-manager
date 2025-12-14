@@ -1,0 +1,307 @@
+@page
+@model HPMS.Pages.Owner.MaintenanceModel
+@{
+    ViewData["Title"] = "Maintenance Requests";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    
+    // Pre-calculate values outside any blocks
+    decimal totalCost = Model.Requests.Sum(r => r.Cost ?? 0);
+    int urgentCount = Model.Requests.Count(r => r.Status == WorkOrderStatus.Pending);
+    int inProgressCount = Model.Requests.Count(r => r.Status == WorkOrderStatus.InProgress);
+    int completedCount = Model.Requests.Count(r => r.Status == WorkOrderStatus.Completed);
+    int waitingApprovalCount = Model.Requests.Count(r => r.Status == WorkOrderStatus.WaitingApproval);
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tools me-2"></i>Maintenance Requests</h2>
+        <span class="badge bg-primary">@Model.Requests.Count requests</span>
+    </div>
+
+    @if (!Model.Requests.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+            <h5>No maintenance requests</h5>
+            <p class="text-muted">Your properties have no maintenance requests yet.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Maintenance Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-danger">@urgentCount</h4>
+                        <p class="mb-0 text-muted">Pending</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-warning">@inProgressCount</h4>
+                        <p class="mb-0 text-muted">In Progress</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-info">@waitingApprovalCount</h4>
+                        <p class="mb-0 text-muted">Awaiting Approval</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-primary">@totalCost.ToString("C0")</h4>
+                        <p class="mb-0 text-muted">Total Cost</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter and View Toggle -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Filter by Status</label>
+                        <select id="statusFilter" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="InProgress">In Progress</option>
+                            <option value="WaitingApproval">Waiting Approval</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Filter by Priority</label>
+                        <select id="priorityFilter" class="form-select">
+                            <option value="">All Priorities</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">Reset Filters</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Maintenance Requests -->
+        <div class="row mb-4" id="maintenanceContainer">
+            @foreach (var r in Model.Requests.OrderByDescending(x => x.CreatedDate))
+            {
+                string priorityClass = r.Priority ?? "Medium";
+                string priorityColor = priorityClass == "Urgent" ? "danger" : priorityClass == "High" ? "warning" : priorityClass == "Medium" ? "info" : "secondary";
+                string statusColor = r.Status == WorkOrderStatus.Completed ? "success" : 
+                                   r.Status == WorkOrderStatus.WaitingApproval ? "warning text-dark" :
+                                   r.Status == WorkOrderStatus.InProgress ? "info" : "danger";
+                <div class="col-md-6 mb-3 maintenance-item" data-status="@r.Status" data-priority="@priorityClass">
+                    <div class="card h-100 shadow-sm border-@(priorityColor)">
+                        <div class="card-header bg-@(priorityColor) text-white">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="mb-1">@r.Property?.Name</h5>
+                                    <small>@r.CreatedDate.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                <span class="badge bg-light text-dark">@priorityClass</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text mb-2">@r.Description</p>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Status</small>
+                                    <span class="badge bg-@(statusColor)">@r.Status</span>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <small class="text-muted d-block">Estimated Cost</small>
+                                    <strong>@(r.Cost?.ToString("C0") ?? "N/A")</strong>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(r.AssignedTo))
+                            {
+                                <div class="alert alert-sm alert-info mb-2">
+                                    <small><i class="fas fa-user me-1"></i>Assigned to: <strong>@r.AssignedTo</strong></small>
+                                </div>
+                            }
+
+                            @if (r.Status == WorkOrderStatus.WaitingApproval && r.Cost.HasValue && r.Cost.Value > 50000)
+                            {
+                                <div class="alert alert-sm alert-warning mb-3">
+                                    <small><i class="fas fa-exclamation-triangle me-1"></i>High cost maintenance - requires approval</small>
+                                </div>
+                            }
+
+                            <div class="d-grid gap-2">
+                                @if (r.Status == WorkOrderStatus.Pending || r.Status == WorkOrderStatus.WaitingApproval)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary" onclick="showAssignModal(@r.Id)">
+                                        <i class="fas fa-user-check me-1"></i>Assign Technician
+                                    </button>
+                                }
+                                @if (r.Status == WorkOrderStatus.WaitingApproval)
+                                {
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-success flex-grow-1">
+                                            <i class="fas fa-check me-1"></i>Approve
+                                        </button>
+                                        <button class="btn btn-sm btn-danger">
+                                            <i class="fas fa-times me-1"></i>Reject
+                                        </button>
+                                    </div>
+                                }
+                                <a href="#" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Legacy Table View (Optional) -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">All Requests</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Property</th>
+                                <th>Description</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Cost</th>
+                                <th>Assigned To</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.Requests.OrderByDescending(x => x.CreatedDate))
+                            {
+                                string priorityColor = (r.Priority ?? "Medium") == "Urgent" ? "danger" : (r.Priority ?? "Medium") == "High" ? "warning" : (r.Priority ?? "Medium") == "Medium" ? "info" : "secondary";
+                                <tr>
+                                    <td>@r.CreatedDate.ToString("MMM dd, yyyy")</td>
+                                    <td>@r.Property?.Name</td>
+                                    <td>@r.Description</td>
+                                    <td>
+                                        <span class="badge bg-@(priorityColor)">@(r.Priority ?? "Medium")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(r.Status == WorkOrderStatus.Completed ? "bg-success" : r.Status == WorkOrderStatus.WaitingApproval ? "bg-warning text-dark" : r.Status == WorkOrderStatus.InProgress ? "bg-info" : "bg-danger")">
+                                            @r.Status
+                                        </span>
+                                    </td>
+                                    <td><strong>@(r.Cost?.ToString("C0") ?? "-")</strong></td>
+                                    <td>@(r.AssignedTo ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Assign Technician Modal -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Assign Technician</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="assignForm">
+                    <div class="mb-3">
+                        <label class="form-label">Select Technician</label>
+                        <select class="form-select" id="technicianSelect" required>
+                            <option value="">-- Choose Technician --</option>
+                            <option value="John Smith">John Smith</option>
+                            <option value="Jane Doe">Jane Doe</option>
+                            <option value="Mike Johnson">Mike Johnson</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="prioritySelect">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Scheduled Date</label>
+                        <input type="date" class="form-control" id="scheduledDate">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitAssignment()">Assign</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterMaintenance() {
+        const statusFilter = document.getElementById('statusFilter').value;
+        const priorityFilter = document.getElementById('priorityFilter').value;
+
+        document.querySelectorAll('.maintenance-item').forEach(item => {
+            let show = true;
+
+            const itemStatus = item.getAttribute('data-status');
+            if (statusFilter && itemStatus !== statusFilter) {
+                show = false;
+            }
+
+            const itemPriority = item.getAttribute('data-priority');
+            if (priorityFilter && itemPriority !== priorityFilter) {
+                show = false;
+            }
+
+            item.style.display = show ? 'block' : 'none';
+        });
+    }
+
+    function resetFilters() {
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('priorityFilter').value = '';
+        filterMaintenance();
+    }
+
+    function showAssignModal(requestId) {
+        document.getElementById('assignForm').requestId = requestId;
+        new bootstrap.Modal(document.getElementById('assignModal')).show();
+    }
+
+    function submitAssignment() {
+        // Implementation for submitting assignment
+        const technician = document.getElementById('technicianSelect').value;
+        const priority = document.getElementById('prioritySelect').value;
+        alert('Assigned to: ' + technician + ' with priority: ' + priority);
+        bootstrap.Modal.getInstance(document.getElementById('assignModal')).hide();
+    }
+
+    document.getElementById('statusFilter').addEventListener('change', filterMaintenance);
+    document.getElementById('priorityFilter').addEventListener('change', filterMaintenance);
+</script>

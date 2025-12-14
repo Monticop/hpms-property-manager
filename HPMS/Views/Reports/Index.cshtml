@@ -1,0 +1,414 @@
+@model HPMS.Models.ReportViewModel
+@{
+    ViewData["Title"] = "Reports";
+    Layout = "~/Pages/Shared/_DashboardLayout.cshtml";
+    var filter = ViewBag.CurrentFilter as HPMS.Models.ReportFilter;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Reports & Analytics</h2>
+            <p class="text-muted">Generate comprehensive reports for your properties</p>
+        </div>
+    </div>
+
+    <!-- Report Configuration -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Report Configuration</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Report Type <span class="text-danger">*</span></label>
+                        <select name="ReportType" class="form-select" required>
+                            <option value="">Select Report Type</option>
+                            @foreach (var type in ViewBag.ReportTypes as List<string>)
+                            {
+                                <option value="@type" selected="@(filter?.ReportType == type)">@type Report</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Year</label>
+                        <select name="Year" class="form-select">
+                            @foreach (var year in ViewBag.Years as List<int>)
+                            {
+                                <option value="@year" selected="@(filter?.Year == year)">@year</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Start Month</label>
+                        <select name="StartMonth" class="form-select">
+                            @foreach (var month in ViewBag.Months as IEnumerable<dynamic>)
+                            {
+                                <option value="@month.Value" selected="@(filter?.StartMonth == month.Value)">@month.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">End Month</label>
+                        <select name="EndMonth" class="form-select">
+                            @foreach (var month in ViewBag.Months as IEnumerable<dynamic>)
+                            {
+                                <option value="@month.Value" selected="@(filter?.EndMonth == month.Value)">@month.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Property (Optional)</label>
+                        <select name="PropertyId" class="form-select">
+                            <option value="">All Properties</option>
+                            @foreach (var property in ViewBag.Properties as List<HPMS.Property>)
+                            {
+                                <option value="@property.Id" selected="@(filter?.PropertyId == property.Id)">@property.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">District (Optional)</label>
+                        <select name="District" class="form-select">
+                            <option value="">All Districts</option>
+                            @foreach (var district in ViewBag.Districts as List<string>)
+                            {
+                                <option value="@district" selected="@(filter?.District == district)">@district</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Region (Optional)</label>
+                        <select name="Region" class="form-select">
+                            <option value="">All Regions</option>
+                            @foreach (var region in ViewBag.Regions as List<string>)
+                            {
+                                <option value="@region" selected="@(filter?.Region == region)">@region</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-chart-bar me-2"></i>Generate Report
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        <!-- Report Header -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="mb-1">@Model.ReportTitle</h3>
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-calendar me-2"></i>@Model.ReportPeriod
+                            <span class="mx-3">|</span>
+                            <i class="fas fa-clock me-2"></i>Generated: @Model.GeneratedDate.ToString("dd MMM yyyy HH:mm")
+                            <span class="mx-3">|</span>
+                            <i class="fas fa-user me-2"></i>@Model.GeneratedBy
+                        </p>
+                    </div>
+                    <div>
+                        <a href="@Url.Action("DownloadPdf", filter)" class="btn btn-danger">
+                            <i class="fas fa-file-pdf me-2"></i>Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (filter?.ReportType == "Revenue" && Model.MonthlyRevenue.Any())
+        {
+            <!-- Revenue Report -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Total Revenue</h6>
+                            <h2 class="text-success mb-0">@Model.TotalRevenue.ToString("C")</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Total Expenses</h6>
+                            <h2 class="text-danger mb-0">@Model.TotalExpenses.ToString("C")</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Net Income</h6>
+                            <h2 class="text-primary mb-0">@Model.NetIncome.ToString("C")</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Monthly Revenue Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Revenue</th>
+                                    <th>Expenses</th>
+                                    <th>Net Income</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var month in Model.MonthlyRevenue)
+                                {
+                                    <tr>
+                                        <td><strong>@month.MonthName</strong></td>
+                                        <td class="text-success">@month.Revenue.ToString("C")</td>
+                                        <td class="text-danger">@month.Expenses.ToString("C")</td>
+                                        <td><strong>@month.NetIncome.ToString("C")</strong></td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th>Total</th>
+                                    <th class="text-success">@Model.TotalRevenue.ToString("C")</th>
+                                    <th class="text-danger">@Model.TotalExpenses.ToString("C")</th>
+                                    <th><strong>@Model.NetIncome.ToString("C")</strong></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (filter?.ReportType == "Occupancy" && Model.PropertyOccupancy.Any())
+        {
+            <!-- Occupancy Report -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Total Units</h6>
+                            <h2 class="text-primary mb-0">@Model.TotalUnits</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Occupied Units</h6>
+                            <h2 class="text-success mb-0">@Model.OccupiedUnits</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Vacant Units</h6>
+                            <h2 class="text-warning mb-0">@Model.VacantUnits</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Occupancy Rate</h6>
+                            <h2 class="text-info mb-0">@Model.OccupancyRate.ToString("F1")%</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Property Occupancy Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Total Units</th>
+                                    <th>Occupied</th>
+                                    <th>Vacant</th>
+                                    <th>Occupancy Rate</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var prop in Model.PropertyOccupancy)
+                                {
+                                    <tr>
+                                        <td><strong>@prop.PropertyName</strong></td>
+                                        <td>@prop.TotalUnits</td>
+                                        <td class="text-success">@prop.OccupiedUnits</td>
+                                        <td class="text-warning">@(prop.TotalUnits - prop.OccupiedUnits)</td>
+                                        <td><strong>@prop.OccupancyRate.ToString("F1")%</strong></td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" role="progressbar" style="width: @prop.OccupancyRate%">
+                                                    @prop.OccupancyRate.ToString("F0")%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (filter?.ReportType == "Payments" && Model.PaymentBreakdown.Any())
+        {
+            <!-- Payment Report -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Total Payments</h6>
+                            <h2 class="text-success mb-0">@Model.TotalPayments.ToString("C")</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Payment Count</h6>
+                            <h2 class="text-primary mb-0">@Model.PaymentCount</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Payment Type Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Payment Type</th>
+                                    <th>Total Amount</th>
+                                    <th>Count</th>
+                                    <th>Average</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var payment in Model.PaymentBreakdown)
+                                {
+                                    <tr>
+                                        <td><strong>@payment.PaymentType</strong></td>
+                                        <td class="text-success">@payment.Amount.ToString("C")</td>
+                                        <td>@payment.Count</td>
+                                        <td>@((payment.Amount / payment.Count).ToString("C"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (filter?.ReportType == "Maintenance" && Model.MaintenanceBreakdown.Any())
+        {
+            <!-- Maintenance Report -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Total Requests</h6>
+                            <h2 class="text-primary mb-0">@Model.TotalMaintenanceRequests</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Completed</h6>
+                            <h2 class="text-success mb-0">@Model.CompletedRequests</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Pending</h6>
+                            <h2 class="text-warning mb-0">@Model.PendingRequests</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h6 class="text-muted mb-2">Total Cost</h6>
+                            <h2 class="text-danger mb-0">@Model.TotalMaintenanceCost.ToString("C")</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Maintenance Type Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Count</th>
+                                    <th>Total Cost</th>
+                                    <th>Average Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var maint in Model.MaintenanceBreakdown)
+                                {
+                                    <tr>
+                                        <td><strong>@maint.Type</strong></td>
+                                        <td>@maint.Count</td>
+                                        <td class="text-danger">@maint.TotalCost.ToString("C")</td>
+                                        <td>@((maint.TotalCost / maint.Count).ToString("C"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <!-- No Report Generated -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-chart-bar fa-5x text-muted mb-4"></i>
+                <h4>No Report Generated</h4>
+                <p class="text-muted">Please select a report type and configure the parameters above to generate a report.</p>
+            </div>
+        </div>
+    }
+</div>

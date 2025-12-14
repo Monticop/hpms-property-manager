@@ -1,0 +1,93 @@
+@page
+@model HPMS.Pages.Manager.PropertiesModel
+@{
+    ViewData["Title"] = "All Properties";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-building me-2"></i>All Properties</h2>
+        <span class="badge bg-primary fs-5">@Model.Properties.Count properties</span>
+    </div>
+
+    @if (!Model.Properties.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>No properties found in the system.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var property in Model.Properties)
+            {
+                var totalUnits = property.Units?.Count ?? 0;
+                var occupiedUnits = property.Units?.Count(u => u.Status == UnitStatus.Occupied) ?? 0;
+                var occupancy = totalUnits > 0 ? (occupiedUnits * 100.0 / totalUnits) : 0;
+                
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-@(occupancy >= 80 ? "success" : occupancy >= 50 ? "warning" : "danger") text-white">
+                            <h5 class="mb-0">@property.Name</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <small class="text-muted d-block"><i class="fas fa-map-marker-alt me-1"></i>@property.Address</small>
+                                <small class="text-muted d-block"><i class="fas fa-map me-1"></i>@property.District, @property.Region</small>
+                            </div>
+                            
+                            <div class="row text-center mb-3">
+                                <div class="col-4">
+                                    <h4 class="mb-0">@totalUnits</h4>
+                                    <small class="text-muted">Units</small>
+                                </div>
+                                <div class="col-4">
+                                    <h4 class="mb-0 text-success">@occupiedUnits</h4>
+                                    <small class="text-muted">Occupied</small>
+                                </div>
+                                <div class="col-4">
+                                    <h4 class="mb-0 text-warning">@(totalUnits - occupiedUnits)</h4>
+                                    <small class="text-muted">Vacant</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>Occupancy</small>
+                                    <small><strong>@occupancy.ToString("F0")%</strong></small>
+                                </div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-@(occupancy >= 80 ? "success" : occupancy >= 50 ? "warning" : "danger")" 
+                                         style="width: @occupancy%">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="badge bg-info">@property.PropertyType</span>
+                                <span class="badge bg-secondary">@property.FeeRate% Fee</span>
+                            </div>
+
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Owner:</small>
+                                <strong>@(property.Owner?.Name ?? "N/A")</strong>
+                            </div>
+
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Owner:</small>
+                                <strong>@(property.Owner?.Name ?? "Unknown")</strong>
+                            </div>
+
+                            <div class="d-grid">
+                                <a href="/Properties/Details/@property.Id" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,122 @@
+@page
+@model HPMS.Pages.Technician.IndexModel
+@{
+    ViewData["Title"] = "Technician Dashboard"; 
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+     }
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt me-2"></i>Technician Dashboard</h2>
+        <a href="/WorkOrders/MyTasks" class="btn btn-primary">
+            <i class="fas fa-tasks me-1"></i>View All Tasks
+        </a>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h5>Assigned Tasks</h5>
+                    <h2>@Model.AssignedTasks</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body text-center">
+                    <h5>Completed</h5>
+                    <h2>@Model.CompletedTasks</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h5>Pending</h5>
+                    <h2>@Model.PendingTasks</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h5>High Priority</h5>
+                    <h2>@Model.HighPriorityTasks</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- My Current Tasks -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks me-2"></i>
+                        My Current Tasks
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.MyTasks.Any(wo => wo.Status != HPMS.WorkOrderStatus.Completed))
+                    {
+                        foreach (var task in Model.MyTasks.Where(wo => wo.Status != HPMS.WorkOrderStatus.Completed).Take(5))
+                        {
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                <div>
+                                    <h6 class="mb-1">@task.Property?.Name</h6>
+                                    <small class="text-muted">@task.Description</small>
+                                    <br>
+                                    <small class="text-muted">@task.CreatedDate.ToString("MMM dd") • @task.Type</small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-warning me-1">@task.Status</span>
+                                    <a href="/WorkOrders/Details/@task.Id" class="btn btn-success btn-sm">Start</a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No current tasks assigned</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Completions -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Recently Completed
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentCompletions.Any())
+                    {
+                        foreach (var task in Model.RecentCompletions)
+                        {
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                <div>
+                                    <h6 class="mb-1">@task.Property?.Name</h6>
+                                    <small class="text-muted">@task.Description</small>
+                                    <br>
+                                    <small class="text-muted">Completed: @task.CompletedDate?.ToString("MMM dd")</small>
+                                </div>
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent completions</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,209 @@
+@{
+    ViewData["Title"] = "Manage Property Officers";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    var officers = ViewBag.Officers as List<HPMS.Areas.Identity.Data.ApplicationUser> ?? new List<HPMS.Areas.Identity.Data.ApplicationUser>();
+    var performance = ViewBag.Performance as Dictionary<string, object> ?? new Dictionary<string, object>();
+    var userRole = ViewBag.UserRole as HPMS.Areas.Identity.Data.UserRole?;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-users me-2"></i>Property Officers</h2>
+        <div>
+            @if (userRole == HPMS.Areas.Identity.Data.UserRole.Supervisor)
+            {
+                <span class="badge bg-success">My Team</span>
+            }
+            else
+            {
+                <span class="badge bg-primary">All Officers</span>
+            }
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@officers.Count</h3>
+                    <p class="mb-0">Total Officers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@officers.Count(o => o.IsActive)</h3>
+                    <p class="mb-0">Active Officers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>@officers.Count(o => !o.IsActive)</h3>
+                    <p class="mb-0">Inactive Officers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    @{
+                        var totalRevenue = 0m;
+                        foreach (var officer in officers)
+                        {
+                            if (performance.ContainsKey(officer.Id))
+                            {
+                                dynamic perf = performance[officer.Id];
+                                totalRevenue += perf.MonthlyRevenue;
+                            }
+                        }
+                    }
+                    <h3>@totalRevenue.ToString("C0")</h3>
+                    <p class="mb-0">Monthly Revenue</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Officers Table -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-users me-2"></i>
+                Property Officers
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (officers.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Officer</th>
+                                <th>Contact</th>
+                                <th>Properties</th>
+                                <th>Monthly Revenue</th>
+                                <th>Commission</th>
+                                <th>Pending Tasks</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var officer in officers)
+                            {
+                                dynamic perf = performance.ContainsKey(officer.Id) ? performance[officer.Id] : null;
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle bg-primary text-white me-2">
+                                                @officer.Name?.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <strong>@officer.Name</strong>
+                                                <br><small class="text-muted">@officer.UserName</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-envelope me-1"></i>@officer.Email
+                                        <br><i class="fas fa-phone me-1"></i>@officer.PhoneNumber
+                                    </td>
+                                    <td>
+                                        @if (perf != null)
+                                        {
+                                            <span class="badge bg-secondary">@perf.Properties Properties</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">0 Properties</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (perf != null)
+                                        {
+                                            <strong>@((decimal)perf.MonthlyRevenue).ToString("C0")</strong>
+                                        }
+                                        else
+                                        {
+                                            <strong>@(0m).ToString("C0")</strong>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (perf != null)
+                                        {
+                                            <span class="text-success">@((decimal)perf.Commission).ToString("C0")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">@(0m).ToString("C0")</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (perf != null && perf.PendingMaintenance > 0)
+                                        {
+                                            <span class="badge bg-warning">@perf.PendingMaintenance Pending</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">None</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (officer.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="/Staff/Performance/@officer.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-chart-line"></i> Performance
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h5>No Property Officers Found</h5>
+                    <p class="text-muted">
+                        @if (userRole == HPMS.Areas.Identity.Data.UserRole.Supervisor)
+                        {
+                            <text>No officers are currently assigned to you.</text>
+                        }
+                        else
+                        {
+                            <text>No property officers exist in the system.</text>
+                        }
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+</style>

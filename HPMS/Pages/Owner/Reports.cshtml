@@ -1,0 +1,356 @@
+@page
+@model HPMS.Pages.Owner.ReportsModel
+@{
+    ViewData["Title"] = "Owner Reports";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-file-alt me-2"></i>Owner Reports</h2>
+        <div>
+            <button class="btn btn-outline-primary me-2" onclick="exportToPDF()">
+                <i class="fas fa-file-pdf me-1"></i>PDF
+            </button>
+            <button class="btn btn-outline-success" onclick="exportToExcel()">
+                <i class="fas fa-file-excel me-1"></i>Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.MonthlyRevenue.ToString("C0")</h4>
+                    <p class="mb-0">Monthly Revenue</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.MonthlyExpenses.ToString("C0")</h4>
+                    <p class="mb-0">Monthly Expenses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.Net.ToString("C0")</h4>
+                    <p class="mb-0">Net Income</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.PropertyCount</h4>
+                    <p class="mb-0">Properties</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">Report Period</label>
+                    <select class="form-select" id="periodSelect">
+                        <option value="month" selected>This Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Select Property</label>
+                    <select class="form-select">
+                        <option value="">All Properties</option>
+                        @* Property options will be populated from backend *@
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Report Type</label>
+                    <select class="form-select">
+                        <option value="summary">Financial Summary</option>
+                        <option value="detailed">Detailed</option>
+                        <option value="comparative">Comparative</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-primary w-100">Generate Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue vs Expenses Chart -->
+    @if (Model.Payments?.Any() ?? false)
+    {
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Revenue Trend (Last 6 Months)</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Monthly Comparison</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="comparisonChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Monthly Performance Table -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Monthly Performance (Last 6 Months)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Month</th>
+                            <th>Revenue</th>
+                            <th>Expenses</th>
+                            <th>Net Income</th>
+                            <th>Margin %</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            // Sample data for 6 months - replace with actual data from backend
+                            var months = new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun" };
+                            var revenues = new[] { 45000, 48000, 52000, 50000, 55000, 58000 };
+                            var expenses = new[] { 15000, 16000, 18000, 17000, 19000, 20000 };
+                        }
+                        @for (int i = 0; i < months.Length; i++)
+                        {
+                            var revenue = revenues[i];
+                            var expense = expenses[i];
+                            var net = revenue - expense;
+                            var margin = (net * 100.0 / revenue);
+                            var trend = i > 0 ? revenues[i] > revenues[i - 1] ? "up" : "down" : "neutral";
+
+                            <tr>
+                                <td><strong>@months[i]</strong></td>
+                                <td>@revenue.ToString("C0")</td>
+                                <td>@expense.ToString("C0")</td>
+                                <td class="text-success"><strong>@net.ToString("C0")</strong></td>
+                                <td>
+                                    <span class="@(margin >= 50 ? "text-success" : "text-warning")">
+                                        @margin.ToString("F1")%
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (trend == "up")
+                                    {
+                                        <span class="badge bg-success"><i class="fas fa-arrow-up"></i></span>
+                                    }
+                                    else if (trend == "down")
+                                    {
+                                        <span class="badge bg-danger"><i class="fas fa-arrow-down"></i></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary"><i class="fas fa-minus"></i></span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Payments</h5>
+            <small class="text-muted">Last 10 payments</small>
+        </div>
+        <div class="card-body">
+            @if (!Model.Payments.Any())
+            {
+                <p class="text-muted mb-0">No payments recorded.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Property</th>
+                                <th>Tenant</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.Payments.OrderByDescending(x => x.Date).Take(10))
+                            {
+                                <tr>
+                                    <td>@p.Date.ToString("MMM dd, yyyy")</td>
+                                    <td>@p.Property?.Name</td>
+                                        <td>@(p.Tenant?.Name ?? "-")</td>
+                                    <td><strong>@p.Amount.ToString("C0")</strong></td>
+                                    <td>
+                                        <span class="badge @(p.Status == "Verified" ? "bg-success" : p.Status == "Pending" ? "bg-warning text-dark" : "bg-danger")">
+                                            @p.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // Revenue Trend Chart
+        const revenueCtx = document.getElementById('revenueChart');
+        if (revenueCtx) {
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [45000, 48000, 52000, 50000, 55000, 58000],
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#0d6efd',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Comparison Chart
+        const comparisonCtx = document.getElementById('comparisonChart');
+        if (comparisonCtx) {
+            new Chart(comparisonCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Revenue',
+                            data: [45000, 48000, 52000, 50000, 55000, 58000],
+                            backgroundColor: '#198754',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Expenses',
+                            data: [15000, 16000, 18000, 17000, 19000, 20000],
+                            backgroundColor: '#dc3545',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportToPDF() {
+            const element = document.querySelector('.container-fluid');
+            const opt = {
+                margin: 10,
+                filename: 'owner-report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        function exportToExcel() {
+            // Implementation for Excel export
+            const table = document.querySelector('table');
+            let csv = [];
+            let rows = table.querySelectorAll('tr');
+            
+            rows.forEach(row => {
+                let csvRow = [];
+                row.querySelectorAll('td, th').forEach(cell => {
+                    csvRow.push(cell.textContent);
+                });
+                csv.push(csvRow.join(','));
+            });
+
+            const csvContent = csv.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'owner-report.csv';
+            link.click();
+        }
+    </script>
+}

@@ -1,0 +1,76 @@
+﻿@page
+@model HPMS.Pages.Property_Officer.RecordPaymentsModel
+@{
+	ViewData["Title"] = "Record Payment";
+	Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h2><i class="fas fa-money-check-alt me-2"></i>Record Rent Payment</h2>
+		<a class="btn btn-outline-secondary" href="/Payments">
+			<i class="fas fa-list me-1"></i>View All Payments
+		</a>
+	</div>
+
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<form method="post">
+				<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label class="form-label">Property</label>
+						<select asp-for="Input.PropertyId" class="form-select" asp-items="Model.PropertyOptions" required>
+							<option value="">Select property</option>
+						</select>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Unit (optional)</label>
+						<select asp-for="Input.UnitId" class="form-select" asp-items="Model.UnitOptions">
+							<option value="">Select unit</option>
+						</select>
+					</div>
+					<div class="col-md-4">
+						<label class="form-label">Amount</label>
+						<input asp-for="Input.Amount" class="form-control" type="number" step="0.01" min="0" required />
+					</div>
+					<div class="col-md-4">
+						<label class="form-label">Payment Type</label>
+						<select asp-for="Input.PaymentType" class="form-select" required>
+							<option value="Rent">Rent</option>
+							<option value="ServiceCharge">Service Charge</option>
+							<option value="Deposit">Deposit</option>
+							<option value="Other">Other</option>
+						</select>
+					</div>
+					<div class="col-md-4">
+						<label class="form-label">Channel</label>
+						<select asp-for="Input.PaymentChannel" class="form-select" required>
+							<option>BankTransfer</option>
+							<option>MobileMoney</option>
+							<option>Cash</option>
+							<option>Cheque</option>
+						</select>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Reference Number</label>
+						<input asp-for="Input.ReferenceNumber" class="form-control" required />
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Notes / Proof URL</label>
+						<input asp-for="Input.ProofOfPaymentUrl" class="form-control" />
+					</div>
+				</div>
+				<div class="mt-4 d-flex justify-content-end">
+					<button type="submit" class="btn btn-primary">
+						<i class="fas fa-save me-1"></i>Save Payment
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+@section Scripts{
+	<partial name="_ValidationScriptsPartial" />
+}
